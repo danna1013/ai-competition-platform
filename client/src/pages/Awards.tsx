@@ -1,9 +1,12 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, Heart, Sparkles, Zap } from "lucide-react";
+import Navbar from "@/components/Navbar";
 
 export default function Awards() {
   return (
-    <div className="min-h-screen py-12">
+    <div className="min-h-screen">
+      <Navbar />
+      <div className="py-12">
       <div className="container max-w-6xl">
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-black mb-4">奖项设置</h1>
@@ -224,6 +227,7 @@ export default function Awards() {
             </CardContent>
           </Card>
         </section>
+      </div>
       </div>
     </div>
   );

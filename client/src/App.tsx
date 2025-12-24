@@ -11,6 +11,7 @@ import SubmissionDetail from "./pages/SubmissionDetail";
 import MySubmissions from "./pages/MySubmissions";
 import Awards from "./pages/Awards";
 import Support from "./pages/Support";
+import HonorWall from "./pages/HonorWall";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -22,9 +23,9 @@ function Router() {
       <Route path="/submission/:id" component={SubmissionDetail} />
       <Route path="/my-submissions" component={MySubmissions} />
       <Route path="/awards" component={Awards} />
-      <Route path="/support" component={Support} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path={"/support"} component={Support} />
+      <Route path={"/honor-wall"} component={HonorWall} />
+      <Route path={"/404"} component={NotFound} />     {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
   );

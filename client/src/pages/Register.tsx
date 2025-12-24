@@ -10,6 +10,7 @@ import { Loader2, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import Navbar from "@/components/Navbar";
 
 export default function Register() {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
@@ -119,7 +120,9 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen py-12">
+    <div className="min-h-screen">
+      <Navbar />
+      <div className="py-12">
       <div className="container max-w-3xl">
         <div className="mb-8">
           <h1 className="text-4xl font-black mb-2">参赛报名</h1>
@@ -263,6 +266,7 @@ export default function Register() {
             </form>
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );
