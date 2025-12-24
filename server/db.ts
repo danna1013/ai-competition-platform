@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertRegistration, InsertReview, InsertSubmission, InsertUser, InsertVote, registrations, reviews, submissions, users, votes } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,143 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Registration queries
+export async function createRegistration(data: InsertRegistration) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(registrations).values(data);
+  return result;
+}
+
+export async function getRegistrationByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(registrations).where(eq(registrations.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllRegistrations() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(registrations).orderBy(desc(registrations.createdAt));
+}
+
+// Submission queries
+export async function createSubmission(data: InsertSubmission) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(submissions).values(data);
+  return Number(result[0].insertId);
+}
+
+export async function updateSubmission(id: number, data: Partial<InsertSubmission>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(submissions).set(data).where(eq(submissions.id, id));
+}
+
+export async function getSubmissionById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(submissions).where(eq(submissions.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getSubmissionsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(submissions).where(eq(submissions.userId, userId)).orderBy(desc(submissions.createdAt));
+}
+
+export async function getAllSubmissions(trackType?: string, status?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const conditions = [];
+  if (trackType) conditions.push(eq(submissions.trackType, trackType as any));
+  if (status) conditions.push(eq(submissions.status, status as any));
+  
+  const query = conditions.length > 0 
+    ? db.select().from(submissions).where(and(...conditions))
+    : db.select().from(submissions);
+    
+  return await query.orderBy(desc(submissions.voteCount), desc(submissions.createdAt));
+}
+
+export async function incrementVoteCount(submissionId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(submissions)
+    .set({ voteCount: sql`${submissions.voteCount} + 1` })
+    .where(eq(submissions.id, submissionId));
+}
+
+// Vote queries
+export async function createVote(data: InsertVote) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(votes).values(data);
+  return result;
+}
+
+export async function getUserVoteToday(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  return await db.select()
+    .from(votes)
+    .where(and(
+      eq(votes.userId, userId),
+      gte(votes.votedAt, today)
+    ));
+}
+
+export async function hasUserVotedForSubmission(userId: number, submissionId: number) {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const result = await db.select()
+    .from(votes)
+    .where(and(
+      eq(votes.userId, userId),
+      eq(votes.submissionId, submissionId)
+    ))
+    .limit(1);
+    
+  return result.length > 0;
+}
+
+// Review queries
+export async function createReview(data: InsertReview) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(reviews).values(data);
+  return result;
+}
+
+export async function getReviewsBySubmissionId(submissionId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(reviews).where(eq(reviews.submissionId, submissionId));
+}
+
+export async function getAllReviews() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(reviews).orderBy(desc(reviews.createdAt));
+}
