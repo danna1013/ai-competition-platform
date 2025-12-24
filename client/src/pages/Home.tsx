@@ -12,11 +12,12 @@ export default function Home() {
           <div className="space-y-4">
             <span className="tech-label">AI × INNOVATION</span>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight">
-              计算&轻量云&异构计算&区块链产品
-              <br />
               <span className="text-primary">AI创新挑战赛</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <div className="text-base md:text-lg text-muted-foreground/70 font-mono">
+              计算&轻量云&异构计算&区块链产品中心
+            </div>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mt-6">
               以赛促学 · 以赛促用 · 智创未来
             </p>
           </div>
